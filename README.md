@@ -1,75 +1,62 @@
 # LSTM-Based Fraud Detection Using Deep Learning
 
-## 1. Introduction
+A PyTorch implementation of an LSTM model for sequential credit-card transaction fraud detection.
 
-Fraud Detection is an important application of Deep Learning in the financial sector. It is used to identify suspicious and fraudulent transactions by analyzing transaction patterns and historical customer behavior.
+## Dataset
 
-**Long Short-Term Memory (LSTM)** is a type of Recurrent Neural Network (RNN) that can learn long-term dependencies from sequential data.
+Download the **Credit Card Fraud Detection** dataset from Kaggle and place `creditcard.csv` in the project root. The CSV must contain a binary target column named `Class` (0 = legitimate, 1 = fraud).
 
-In this project, an LSTM-based Deep Learning model is used to detect fraudulent credit card transactions by learning patterns from transaction sequences.
+Dataset: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 
-## 2. What is LSTM?
+## Project structure
 
-LSTM (Long Short-Term Memory) is a special type of Recurrent Neural Network designed to process sequential data.
+```text
+Tanjiro/
+├── README.md
+├── fraud_detection_lstm.py
+├── requirements.txt
+└── .gitignore
+```
 
-Unlike traditional neural networks, LSTM can remember information from previous time steps using a memory cell and three main gates.
+## Setup
 
-### LSTM Architecture
+Python 3.10+ is recommended.
 
-![LSTM Architecture](images/lstm_architecture.png)
+```bash
+git clone https://github.com/Arafat-shuvo/Tanjiro.git
+cd Tanjiro
+python -m venv .venv
+source .venv/bin/activate       # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-### Main Components of LSTM
+## Train and evaluate
 
-**1. Forget Gate**
+After placing `creditcard.csv` in the repository root:
 
-The Forget Gate determines which information should be removed from the previous cell state.
+```bash
+python fraud_detection_lstm.py --data creditcard.csv --epochs 15 --seq-len 10
+```
 
-\[
-f_t=\sigma(W_f[h_{t-1},x_t]+b_f)
-\]
+Optional arguments: `--batch-size`, `--hidden-size`, `--lr`, `--seed`, and `--output`. The script automatically uses CUDA when available.
 
-**2. Input Gate**
+## Methodology
 
-The Input Gate determines which new information should be stored in the memory cell.
+1. Reads numeric transaction features and the `Class` label.
+2. Preserves row order and splits chronologically (70% train, 15% validation, 15% test).
+3. Fits `StandardScaler` on training data only.
+4. Converts each partition into sliding transaction sequences. Each sequence is labeled using its final transaction.
+5. Trains a stacked LSTM using weighted `BCEWithLogitsLoss` to address class imbalance.
+6. Selects the checkpoint with the lowest validation loss and evaluates on the held-out test partition.
 
-\[
-i_t=\sigma(W_i[h_{t-1},x_t]+b_i)
-\]
+## Outputs
 
-**3. Candidate Cell State**
+The `artifacts/` directory contains the trained model checkpoint, fitted scaler, and `test_metrics.json` with precision, recall, F1, average precision, ROC-AUC, and confusion matrix.
 
-It generates new candidate information for the memory cell.
+## Important notes
 
-\[
-\tilde{C}_t=\tanh(W_c[h_{t-1},x_t]+b_c)
-\]
-
-**4. Cell State Update**
-
-The cell state is updated using the forget gate and input gate.
-
-\[
-C_t=f_t*C_{t-1}+i_t*\tilde{C}_t
-\]
-
-**5. Output Gate**
-
-The Output Gate determines what information will be passed to the next hidden state.
-
-\[
-o_t=\sigma(W_o[h_{t-1},x_t]+b_o)
-\]
-
-\[
-h_t=o_t*\tanh(C_t)
-\]
-
-## 3. Project Workflow
-
-1. Collect Credit Card Transaction Dataset.
-2. Perform Data Preprocessing.
-3. Handle Missing Values.
-4. Normalize Transaction Features.
-5. Convert Transactions into Sequential Data.
-6. Split Data into Training and Testing Sets.
-7. Build
+- This is an educational research baseline, not a production fraud-screening system.
+- The dataset is highly imbalanced; accuracy alone is misleading.
+- The code uses original CSV row order as a proxy for transaction order. For real sequential modeling, group transactions by account/cardholder and sort by timestamp before creating sequences.
+- The default 0.5 threshold may not be optimal. Choose a threshold using validation data and the costs of false positives and false negatives.
+- No performance result is claimed in advance; metrics are generated when you run the experiment.
