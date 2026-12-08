@@ -1,0 +1,1 @@
+__pycache__/\n*.py[cod]\n.venv/\nvenv/\nartifacts/\n*.csv\n.ipynb_checkpoints/\n
