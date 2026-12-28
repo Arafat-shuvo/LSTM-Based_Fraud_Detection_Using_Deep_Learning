@@ -60,3 +60,11 @@ The `artifacts/` directory contains the trained model checkpoint, fitted scaler,
 - The code uses original CSV row order as a proxy for transaction order. For real sequential modeling, group transactions by account/cardholder and sort by timestamp before creating sequences.
 - The default 0.5 threshold may not be optimal. Choose a threshold using validation data and the costs of false positives and false negatives.
 - No performance result is claimed in advance; metrics are generated when you run the experiment.
+
+---
+
+## 💖 Support My Work
+
+If you find this project helpful, consider supporting my work on Patreon.
+
+[![Support me on Patreon](https://img.shields.io/badge/Support%20me%20on-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/ArafatShuvo)
